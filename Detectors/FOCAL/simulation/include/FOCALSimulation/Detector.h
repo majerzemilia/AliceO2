@@ -13,6 +13,7 @@
 #define ALICEO2_FOCAL_DETECTOR_H_
 
 #include <vector>
+#include <memory>
 
 #include "DetectorsBase/Detector.h"
 #include "FOCALBase/Hit.h"
@@ -26,6 +27,10 @@ namespace o2::focal
 
 class Hit;
 class Geometry;
+namespace fastsim
+{
+struct Projection;
+}
 
 /// \struct Parent
 /// \brief Information about superparent (particle entering any FOCAL volume)
@@ -134,6 +139,9 @@ class Detector : public o2::base::DetImpl<Detector>
   /// Reset caches for current primary, current parent and current cell
   void FinishPrimary() override;
 
+  /// Last ONNX response; nullptr before inference or after Reset().
+  const fastsim::Projection* getHcalFastSimResponse() const;
+
   /// \brief Get the FOCAL geometry desciption
   /// \return Access to the FOCAL Geometry description
   ///
@@ -195,6 +203,14 @@ class Detector : public o2::base::DetImpl<Detector>
  private:
   /// \brief Copy constructor (used in MT)
   Detector(const Detector& rhs);
+
+  void initializeHcalFastSim();
+  void runHcalFastSim();
+  bool stopHcalFastSimTrack();
+  void finishHcalFastSimPrimary();
+  void resetHcalFastSim();
+  struct HcalFastSimState;
+  std::shared_ptr<HcalFastSimState> mHcalFastSim; //! Worker-local inference state
 
   Geometry* mGeometry; //!<! Geometry pointer
 

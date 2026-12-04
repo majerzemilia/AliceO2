@@ -10,6 +10,9 @@
 # or submit itself to any jurisdiction.
 
 add_subdirectory(base)
+if(onnxruntime_FOUND)
+  add_subdirectory(fastsimulation)
+endif()
 add_subdirectory(calib)
 add_subdirectory(calibration)
 add_subdirectory(simulation)

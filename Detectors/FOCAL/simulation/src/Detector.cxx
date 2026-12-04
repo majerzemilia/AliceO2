@@ -108,10 +108,15 @@ void Detector::InitializeO2Detector()
   mMedSensHCal = getMediumID(ID_SC);
   mMedSensECalPad = getMediumID(ID_SIPAD);
   mMedSensECalPix = getMediumID(ID_SIPIX);
+
+  initializeHcalFastSim();
 }
 
 Bool_t Detector::ProcessHits(FairVolume* v)
 {
+  if (stopHcalFastSimTrack()) {
+    return true;
+  }
   int track = fMC->GetStack()->GetCurrentTrackNumber(),
       directparent = fMC->GetStack()->GetCurrentParentTrackNumber();
   // Like other calorimeters FOCAL will create a huge amount of shower particles during tracking
@@ -216,6 +221,7 @@ void Detector::Reset()
   mSuperParents.clear();
   mCurrentTrack = -1;
   mCurrentParentID = -1;
+  resetHcalFastSim();
 }
 
 void Detector::CreateMaterials()
@@ -1286,10 +1292,12 @@ void Detector::BeginPrimary()
 {
   mCurrentPrimaryID = fMC->GetStack()->GetCurrentTrackNumber();
   LOG(debug) << "Starting primary " << mCurrentPrimaryID << " with energy " << fMC->GetStack()->GetCurrentTrack()->Energy();
+  runHcalFastSim();
 }
 
 void Detector::FinishPrimary()
 {
+  finishHcalFastSimPrimary();
   LOG(debug) << "Finishing primary " << mCurrentPrimaryID;
   // Resetting primary and parent ID
   mCurrentPrimaryID = -1;

@@ -10,15 +10,27 @@
 # or submit itself to any jurisdiction.
 
 o2_add_library(FOCALSimulation
-    SOURCES src/Detector.cxx
+    SOURCES src/Detector.cxx src/DetectorHcalFastSim.cxx src/FOCALSimParam.cxx
     PUBLIC_LINK_LIBRARIES ROOT::TreePlayer O2::FOCALBase O2::DetectorsBase O2::SimConfig O2::SimulationDataFormat O2::Headers O2::DataFormatsFOCAL
-    AliceO2::InfoLogger
-    Microsoft.GSL::GSL)
+    AliceO2::InfoLogger O2::CommonUtils
+    Microsoft.GSL::GSL
+    TARGETVARNAME focalSimulationTarget)
+
+if(onnxruntime_FOUND)
+  target_link_libraries(${focalSimulationTarget} PUBLIC O2::FOCALFastSimulation)
+  target_compile_definitions(${focalSimulationTarget} PUBLIC FOCAL_FASTSIM_ONNX)
+endif()
 
 o2_target_root_dictionary(
     FOCALSimulation
-    HEADERS include/FOCALSimulation/Detector.h
+    HEADERS include/FOCALSimulation/Detector.h include/FOCALSimulation/FOCALSimParam.h
 )
 
 o2_data_file(COPY geometryFiles  DESTINATION Detectors/Geometry/FOC/)
 o2_data_file(COPY data DESTINATION Detectors/FOC/simulation)
+
+o2_add_test(focal-sim-param
+    SOURCES test/testFOCALSimParam.cxx
+    PUBLIC_LINK_LIBRARIES O2::FOCALSimulation
+    COMPONENT_NAME focal
+    NO_BOOST_TEST)
