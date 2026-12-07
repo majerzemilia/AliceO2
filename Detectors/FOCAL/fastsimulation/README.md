@@ -61,9 +61,15 @@ is generated for each primary if several are supplied.
 
 ## Model and dataset conventions
 
-The model contract is float32 `noise[1,32]`, `conditions[1,4]`, and
-`generated_response[1,63,71,1]`. Dynamic batch declarations are accepted, but
-inference uses batch size one. `BeginPrimary()` reads the original particle's
+The model contract is float32 `noise[batch,32]`, `conditions[batch,4]`, and
+`generated_response[batch,63,71,1]`. The model may declare a variable batch
+dimension. The current FoCal wrapper processes one primary per inference call
+and supports only batch size 1; there is no runtime option for larger batches.
+Increasing the number of events or primaries causes separate inference calls,
+not a larger tensor batch. Supporting batches greater than 1 would require
+changes to the wrapper and detector integration.
+
+`BeginPrimary()` reads the original particle's
 momentum magnitude in GeV/c, pseudorapidity, and azimuth. Conditions are
 `[log1p(p), eta, sin(phi), cos(phi)]`, followed by
 `x * scale + offset`.
