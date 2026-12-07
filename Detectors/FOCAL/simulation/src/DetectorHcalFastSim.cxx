@@ -79,7 +79,6 @@ void Detector::runHcalFastSim()
     if (!primary) {
       throw std::runtime_error("Missing primary for HCAL replacement");
     }
-    // Match processTree.C: mPartEnergy was actually |p|, not total energy.
     const fastsim::Particle particle{static_cast<float>(primary->P()), static_cast<float>(primary->Eta()), static_cast<float>(primary->Phi())};
     const double timeNS = fastsim::projectionTimeNS(primary->Energy(), primary->Pz(), primary->Vz(), primary->T());
     fastsim::Noise noise;
