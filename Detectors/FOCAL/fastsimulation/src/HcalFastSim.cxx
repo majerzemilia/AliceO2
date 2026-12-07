@@ -34,7 +34,7 @@ void validateConfig(const Config& config)
   if (!std::isfinite(config.responseMultiplier) || config.responseMultiplier <= 0.f) {
     throw std::invalid_argument("HCAL response multiplier must be finite and positive");
   }
-  for (std::size_t i = 0; i < 4; ++i) {
+  for (std::size_t i = 0; i < ConditionsSize; ++i) {
     if (!std::isfinite(config.conditionScale[i]) || !std::isfinite(config.conditionOffset[i])) {
       throw std::invalid_argument("HCAL scaler coefficients must be finite");
     }
@@ -65,13 +65,13 @@ double projectionTimeNS(double totalEnergy, double pz, double vertexZ, double ve
   return time;
 }
 
-std::array<float, 4> prepareConditions(const Particle& particle, const Config& config)
+std::array<float, ConditionsSize> prepareConditions(const Particle& particle, const Config& config)
 {
   validateConfig(config);
   if (!std::isfinite(particle.momentum) || particle.momentum < 0.f || !std::isfinite(particle.eta) || !std::isfinite(particle.phi)) {
     throw std::invalid_argument("HCAL particle inputs must be finite, with nonnegative momentum");
   }
-  std::array<float, 4> result{std::log1p(particle.momentum), particle.eta, std::sin(particle.phi), std::cos(particle.phi)};
+  std::array<float, ConditionsSize> result{std::log1p(particle.momentum), particle.eta, std::sin(particle.phi), std::cos(particle.phi)};
   for (std::size_t i = 0; i < result.size(); ++i) {
     result[i] = result[i] * config.conditionScale[i] + config.conditionOffset[i];
     if (!std::isfinite(result[i])) {
@@ -115,7 +115,7 @@ struct Model::Impl {
       const auto typeInfo = session.GetInputTypeInfo(i);
       const auto tensor = typeInfo.GetTensorTypeAndShapeInfo();
       const auto shape = tensor.GetShape();
-      const int64_t width = name == "noise" ? NoiseSize : 4;
+      const int64_t width = name == "noise" ? NoiseSize : ConditionsSize;
       if ((name != "noise" && name != "conditions") || tensor.GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT ||
           shape.size() != 2 || (shape[0] != 1 && shape[0] >= 0) || shape[1] != width) {
         throw std::invalid_argument("HCAL input contract mismatch");
@@ -146,7 +146,7 @@ Projection Model::generate(const Particle& particle, const Noise& noise)
       throw std::invalid_argument("HCAL noise must be finite");
     }
   }
-  const std::array<int64_t, 2> noiseShape{1, NoiseSize}, conditionShape{1, 4};
+  const std::array<int64_t, 2> noiseShape{1, NoiseSize}, conditionShape{1, ConditionsSize};
   std::array<Ort::Value, 2> inputs{
     Ort::Value::CreateTensor<float>(mImpl->memory, noiseBuffer.data(), noiseBuffer.size(), noiseShape.data(), noiseShape.size()),
     Ort::Value::CreateTensor<float>(mImpl->memory, conditions.data(), conditions.size(), conditionShape.data(), conditionShape.size())};

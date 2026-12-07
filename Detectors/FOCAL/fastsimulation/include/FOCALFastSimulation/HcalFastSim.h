@@ -26,8 +26,8 @@ struct Particle {
 };
 
 struct Config {
-  std::array<float, 4> conditionScale = HcalConditionScale;
-  std::array<float, 4> conditionOffset = HcalConditionMin;
+  std::array<float, ConditionsSize> conditionScale = HcalConditionScale;
+  std::array<float, ConditionsSize> conditionOffset = HcalConditionMin;
   float responseMultiplier = 1.e7f;
 };
 
@@ -39,7 +39,7 @@ struct Projection {
   const float& at(std::size_t column, std::size_t row) const;
 };
 
-std::array<float, 4> prepareConditions(const Particle& particle, const Config& config);
+std::array<float, ConditionsSize> prepareConditions(const Particle& particle, const Config& config);
 float decodeResponse(float value, float multiplier);
 
 /// Dataset bin centres in global cm; virtual projection just beyond its z cut.
